@@ -1,0 +1,176 @@
+{
+  "name": "01_Nap_Handbook_cohere",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Nạp Handbook UET vào kho vector",
+        "formDescription": "Tải file handbook_uet_v1.txt (bản đã làm sạch) lên để nạp/nạp lại kho vector.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Handbook",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".txt,.md,.docx,.pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2ce24781-0c8c-44ac-ae08-e284c5b4e918",
+      "name": "Form tải Handbook",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -640,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "handbook_uet_v1",
+          "mode": "id"
+        },
+        "clearStore": true
+      },
+      "id": "cdc013c2-1360-41ac-8693-4b53a7a8a18d",
+      "name": "Simple Vector Store - Insert",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "id": "ebee1ff4-22ea-48e4-91d5-09f30e06fd8b",
+      "name": "Embeddings Cohere",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "textLoader",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file",
+                "value": "handbook_uet_v1"
+              },
+              {
+                "name": "phien_ban",
+                "value": "v1"
+              }
+            ]
+          }
+        }
+      },
+      "id": "0bb54c66-66f6-49a3-a25d-50ce648de765",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 1500,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "id": "4554fc19-7739-439c-8caf-6c5700b8cfe6",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**WORKFLOW A – Nạp Handbook**\nChạy khi tạo/cập nhật kho vector và TRƯỚC MỖI BUỔI DEMO (Simple Vector Store mất dữ liệu khi n8n khởi động lại).\nMemory Key = `handbook_uet_v1` phải GIỐNG Workflow B.\nClear Store = bật → mỗi lần nạp lại sẽ xoá bản cũ, tránh trùng.",
+        "height": 190,
+        "width": 520,
+        "color": 4
+      },
+      "id": "f5804bcf-3fa3-434f-bc94-e2a6b01ddf8c",
+      "name": "Ghi chú -20",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        -32
+      ]
+    }
+  ],
+  "connections": {
+    "Form tải Handbook": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store - Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store - Insert",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store - Insert",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

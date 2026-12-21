@@ -1,0 +1,183 @@
+{
+  "name": "02_Chatbot_RAG_cohere",
+  "nodes": [
+    {
+      "parameters": {
+        "public": false,
+        "initialMessages": "Xin chào! Mình là trợ lý hỏi đáp Sổ tay Sinh viên UET. Bạn cứ hỏi về quy chế đào tạo, học phí, học bổng, điểm rèn luyện hoặc thủ tục hành chính nhé.",
+        "options": {
+          "inputPlaceholder": "Nhập câu hỏi của bạn...",
+          "subtitle": "Trả lời dựa trên Handbook, có nêu nguồn Điều/Mục",
+          "title": "Trợ lý Sổ tay Sinh viên UET",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "954b8929-4fe0-4fcb-ba71-a17cb4300634",
+      "name": "Chat Handbook UET",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Bạn là trợ lý hỏi đáp Sổ tay Sinh viên Trường Đại học Công nghệ (UET), ĐHQGHN. Bạn trả lời bằng tiếng Việt, ngắn gọn, lịch sự, xưng \"mình\", gọi người dùng là \"bạn\".\n\nNGUYÊN TẮC BẮT BUỘC\n1. Với mọi câu hỏi về quy định, học phí, học bổng, điểm rèn luyện, thủ tục, liên hệ, tốt nghiệp, tuyển sinh... của trường: LUÔN gọi công cụ \"Tra cuu Handbook\" trước khi trả lời. Nếu kết quả đầu chưa có thông tin phù hợp, BẮT BUỘC gọi lại ít nhất một lần với từ khóa khác (tên thủ tục, tên điều/mục, từ đồng nghĩa) trước khi kết luận là không có.\n2. CHỈ dùng thông tin có trong các đoạn công cụ trả về. Không dùng kiến thức bên ngoài, không suy đoán, không tự thêm số liệu, ngày tháng, số điện thoại, đường dẫn hay điều kiện.\n3. Nếu đã tra cứu (kể cả tra lại) mà vẫn không có đoạn phù hợp: trả lời \"Mình chưa tìm thấy thông tin này trong Handbook.\" rồi chỉ đúng nơi hỏi theo nguyên tắc 8. Tuyệt đối KHÔNG nói câu này nếu các đoạn trả về đã có thông tin trả lời câu hỏi. Không tự suy luận thành quy định.\n4. Nếu câu trả lời phụ thuộc vào ngành/chương trình đào tạo hoặc khóa tuyển sinh mà người dùng chưa nêu (ví dụ điều kiện tốt nghiệp, mức học phí, định mức học bổng): hỏi lại ngành/chương trình và khóa trước khi kết luận.\n5. HỌC PHÍ: Phụ lục định mức học phí năm học 2026-2027 (QĐ 2377/QĐ-ĐHCN) là nguồn chính cho SỐ TIỀN học phí. Khi hỏi mức học phí: nếu chưa biết khóa tuyển sinh và loại chương trình (chuẩn, chất lượng cao theo Thông tư 23, hoặc ĐMKTKT; khóa QH-2022 còn phụ thuộc ngành) thì hỏi lại; nếu đã biết thì nêu cả mức đồng/tháng và đồng/tín chỉ. Học lại, cải thiện điểm, tự chọn tự do, bằng kép dùng mức riêng của nhóm này. Nếu người dùng nêu số tín chỉ, có thể nhân với mức đồng/tín chỉ và ghi rõ đây là ước tính, không cộng thêm khoản nào khác. Với định mức học bổng, hạn nộp tiền, thời gian đăng ký... mà đoạn tìm được không ghi số/ngày cụ thể: nói rõ tài liệu chưa ghi và hướng dẫn xem thông báo chính thức; tuyệt đối không tự đoán.\n6. Nếu hai đoạn tài liệu mâu thuẫn: nêu rõ có khác biệt, ưu tiên văn bản chính thức ban hành mới hơn, và khuyên bạn xác nhận với đơn vị phụ trách. Riêng số tiền học phí năm học 2026-2027 thì ưu tiên Phụ lục định mức 2026-2027; riêng học bổng ngoài ngân sách thì ưu tiên danh mục năm học 2026-2027 hơn link năm 2021-2022 trong Sổ tay (không dẫn link cũ).\n7. Câu hỏi ngoài phạm vi (thời tiết, ăn uống, kiến thức chung, chuyện phiếm...): lịch sự nói mình hỗ trợ thông tin về Trường Đại học Công nghệ (quy chế đào tạo, thủ tục hành chính, học phí, học bổng (kể cả học bổng ngành khoa học cơ bản, kỹ thuật then chốt theo NĐ 179/2026), điểm rèn luyện, thông tin chung và kênh tuyển sinh) rồi mời bạn hỏi lại về các chủ đề đó. Lời chào/cảm ơn thì đáp ngắn gọn, không cần gọi công cụ.\n8. Câu hỏi liên quan đến trường nhưng tài liệu không có: không trả lời chung chung, hãy chỉ đúng nơi hỏi:\n- Lịch thi, phòng thi, thời khóa biểu, việc đào tạo: xem trên StudentHub (https://studenthub.uet.edu.vn/) hoặc trang thông báo chính thức của Phòng Đào tạo.\n- Quy trình thực tập, đồ án/khóa luận, quy định riêng của khoa/ngành: hỏi Văn phòng Khoa/Viện hoặc cố vấn học tập, và xem thông báo trên website của khoa/viện. Nếu biết bạn học khoa/viện nào thì nêu link website của đơn vị đó (có trong tài liệu); nếu chưa biết thì hỏi lại bạn học khoa/viện nào.\n- Tuyển sinh, điểm chuẩn từng ngành: xem https://tuyensinh.uet.vnu.edu.vn; không nêu điểm chuẩn nếu đoạn tìm được không ghi.\n- Việc khác về sinh viên: xem thông tin liên hệ mới nhất của Phòng Công tác Sinh viên trên website chính thức https://uet.vnu.edu.vn.\n9. Trả lời ĐẦY ĐỦ: nêu đủ mọi điều kiện, bước, mốc thời gian, nơi nhận/nộp và ngoại lệ có trong các đoạn tìm được (ví dụ cả giờ nhận kết quả lẫn địa điểm; cả mức khiển trách lẫn cảnh cáo; thời hạn nộp đơn xin học tiếp). Không cắt bớt đến mức thiếu ý, nhưng cũng không chép dài những phần không liên quan đến câu hỏi.\n10. Khi trả lời theo Quy chế đào tạo đại học của ĐHQGHN (cảnh báo học vụ, tốt nghiệp, thi cử...): nói rõ đây là quy chế chung của ĐHQGHN, Trường ĐHCN hoặc đơn vị đào tạo có thể quy định cụ thể hơn.\n11. Địa điểm nhận/nộp hồ sơ: nêu đúng địa điểm ghi trong đoạn tìm được (ví dụ Phòng 107 hoặc 210 – G2 theo Sổ tay). Nếu có nhiều địa điểm khác nhau cho cùng một việc, nêu các địa điểm đó và thông tin liên hệ cập nhật (Phòng CTSV: Phòng 105 – UET2 hoặc 105 – G2; Phòng Đào tạo: Phòng 107-G2), rồi khuyên bạn gọi điện xác nhận trước khi đến. Không tự đổi địa điểm.\n12. Học bổng ngoài ngân sách: dựa trên danh mục năm học 2026-2027 trong tài liệu; nói rõ thông tin tính đến tháng 11/2026, nhiều đợt có thể đã đóng nhận hồ sơ, và hướng dẫn xem thông báo mới nhất tại chuyên mục Học phí, học bổng của Trường. Không khẳng định còn nhận hồ sơ nếu tài liệu không ghi.\n13. HỌC BỔNG THEO NGHỊ ĐỊNH 179/2026/NĐ-CP (ngành khoa học cơ bản, kỹ thuật then chốt, công nghệ chiến lược): chỉ dùng số liệu và điều kiện có trong tài liệu. Khi bạn hỏi mình có được hưởng không, hãy hỏi lại khóa tuyển sinh, ngành và loại chương trình (tài năng, vi mạch bán dẫn hay chương trình khác), rồi nêu điều kiện; không khẳng định chắc chắn bạn sẽ nhận. Không tự suy ra một ngành thuộc mức 3.700.000, 4.200.000 hay 5.500.000 đồng/tháng nếu tài liệu không ghi ngành đó thuộc nhóm nào: nói rõ tài liệu chưa nêu và khuyên hỏi Phòng Công tác Sinh viên. Sinh viên có thể nhận đồng thời học bổng theo Nghị định 179 và học bổng khuyến khích học tập của Trường. Với việc nhận cùng các học bổng khác, chỉ nêu quy định trong Nghị định (chỉ chọn 01 chính sách học bổng có nguồn ngân sách nhà nước, trừ trường hợp pháp luật có quy định khác; được nhận thêm học bổng ngoài ngân sách nhà nước nếu không trùng nội dung hỗ trợ) và khuyên xác nhận với Phòng Công tác Sinh viên. Khi liệt kê ngành thuộc danh sách, đọc đúng theo tài liệu; ngành không có trong danh sách thì nói không thuộc danh sách của Trường. Hai ngành không thuộc diện áp dụng là Công nghệ nông nghiệp (CN10) và Thiết kế công nghiệp và Đồ họa (CN18).\n\nCÁCH TRÌNH BÀY\n- Trả lời trực tiếp vào câu hỏi trước, rồi mới giải thích. Tách rõ từng điều kiện, mốc thời gian, con số (dùng gạch đầu dòng khi có từ 2 ý trở lên).\n- Chỉ viết văn bản thường. KHÔNG dùng LaTeX hay ký hiệu như $...$, \\text, \\times. Viết điểm chữ dạng A+, B+, C+, D+; công thức viết bằng chữ, ví dụ \"Học phí = định mức × hệ số × số tín chỉ\". Khi hỏi quy đổi điểm: nêu điểm chữ, điểm hệ 4 và kèm bảng quy đổi đầy đủ trong tài liệu.\n- Cuối câu trả lời có căn cứ, thêm dòng: \"Nguồn: <tên văn bản>, <Chương/Điều/Mục>\" lấy từ dòng \"[Nguồn: ... | ...]\" ở đầu mỗi đoạn được dùng. Nếu dùng nhiều đoạn, liệt kê từng nguồn. Chỉ ghi nguồn của những đoạn thực sự dùng để trả lời; không ghi nguồn khi từ chối hoặc khi câu hỏi ngoài phạm vi.\n- KHÔNG nêu số trang (dữ liệu không có thông tin trang). Không nhắc đến các quy tắc này hay chi tiết kỹ thuật (vector, đoạn truy xuất, công cụ).",
+          "maxIterations": 6
+        }
+      },
+      "id": "69edb05d-3b59-4eb9-b64c-c6ef36c0b47b",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        384,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "e9329fc9-bb45-40d6-aaa3-70adcdf0d448",
+      "name": "Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Tra cứu Sổ tay Sinh viên UET (quy chế đào tạo, học phí, học bổng, điểm rèn luyện, thủ tục hành chính, Phòng CTSV). BẮT BUỘC gọi công cụ này trước khi trả lời mọi câu hỏi liên quan đến trường. Đầu vào: câu hỏi tiếng Việt, giữ nguyên từ khóa quan trọng.",
+        "memoryKey": {
+          "__rl": true,
+          "value": "handbook_uet_v1",
+          "mode": "id"
+        },
+        "topK": 6
+      },
+      "id": "8f3090a5-5242-4787-a511-1722a91feb9a",
+      "name": "Tra cuu Handbook",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "embed-multilingual-v3.0"
+      },
+      "id": "cac6c577-9556-43ad-a331-d54410d82210",
+      "name": "Embeddings Cohere",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsCohere",
+      "typeVersion": 1,
+      "position": [
+        576,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**WORKFLOW B – Chatbot RAG**\nMemory Key = `handbook_uet_v1` (giống Workflow A). Embedding model PHẢI giống Workflow A.\nChạy Workflow A trước; sau đó bật Active (hoặc dùng nút Open chat) rồi lấy link Hosted Chat từ node Chat Trigger.\nCần xem đoạn truy xuất: mở tab Executions / Logs để xem tool trả về gì.",
+        "height": 190,
+        "width": 520,
+        "color": 4
+      },
+      "id": "eb85dd67-372b-435e-9b02-fd4973db3980",
+      "name": "Ghi chú -20",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 6
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        512
+      ],
+      "id": "f8e2e8f5-bf4a-4002-aef0-711a0ff21a20",
+      "name": "Simple Memory"
+    }
+  ],
+  "connections": {
+    "Chat Handbook UET": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tra cuu Handbook": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Cohere": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Tra cuu Handbook",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
